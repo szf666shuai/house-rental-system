@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}{{ house.title }} - 智能房屋租赁系统{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="house-detail">
+        <div class="house-header">
+            <h1>{{ house.title }}</h1>
+            <div class="house-meta">
+                <span class="price">{{ house.rent_price }}元/月</span>
+                <span class="area">{{ house.area }}㎡</span>
+                <span class="badge badge-{{ 'success' if house.status == 'vacant' else 'warning' }}">
+                    {{ '空置' if house.status == 'vacant' else ('出租中' if house.status == 'rented' else '维修中') }}
+                </span>
+            </div>
+        </div>
+
+        <div class="house-gallery">
+            <h2>房源图片</h2>
+            <div class="gallery">
+                {% for image in house.images %}
+                <div class="gallery-item">
+                    <img src="{{ image.image_url }}" alt="{{ image.description or house.title }}">
+                    {% if current_user.is_authenticated and (current_user.id == house.landlord_id or current_user.is_admin()) %}
+                    <form method="POST" action="{{ url_for('house.delete_image', image_id=image.id) }}" 
+                          onsubmit="return confirm('确定要删除这张图片吗？');">
+                        <button type="submit" class="btn btn-danger btn-sm">删除</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p>暂无图片</p>
+                {% endfor %}
+            </div>
+
+            {% if current_user.is_authenticated and (current_user.id == house.landlord_id or current_user.is_admin()) %}
+            <div class="upload-section">
+                <h3>上传图片</h3>
+                <form method="POST" action="{{ url_for('house.upload_image', id=house.id) }}" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label>选择图片</label>
+                        <input type="file" name="image" accept="image/*" required>
+                    </div>
+                    <div class="form-group">
+                        <label>图片描述</label>
+                        <input type="text" name="description" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" name="is_cover"> 设为封面
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">上传</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="house-videos">
+            <h2>房源视频</h2>
+            <div class="videos">
+                {% for video in house.videos %}
+                <div class="video-item">
+                    <video controls>
+                        <source src="{{ video.video_url }}" type="video/mp4">
+                        您的浏览器不支持视频播放
+                    </video>
+                    <p>{{ video.description or '暂无描述' }}</p>
+                    {% if current_user.is_authenticated and (current_user.id == house.landlord_id or current_user.is_admin()) %}
+                    <form method="POST" action="{{ url_for('house.delete_video', video_id=video.id) }}" 
+                          onsubmit="return confirm('确定要删除这个视频吗？');">
+                        <button type="submit" class="btn btn-danger btn-sm">删除</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p>暂无视频</p>
+                {% endfor %}
+            </div>
+
+            {% if current_user.is_authenticated and (current_user.id == house.landlord_id or current_user.is_admin()) %}
+            <div class="upload-section">
+                <h3>上传视频</h3>
+                <form method="POST" action="{{ url_for('house.upload_video', id=house.id) }}" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label>选择视频</label>
+                        <input type="file" name="video" accept="video/*" required>
+                    </div>
+                    <div class="form-group">
+                        <label>视频描述</label>
+                        <input type="text" name="description" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-primary">上传</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="house-info">
+            <h2>房源信息</h2>
+            <table class="table">
+                <tr>
+                    <th>地址</th>
+                    <td>{{ house.address }}</td>
+                </tr>
+                <tr>
+                    <th>区域</th>
+                    <td>{{ house.district }}</td>
+                </tr>
+                <tr>
+                    <th>小区</th>
+                    <td>{{ house.community or '未知' }}</td>
+                </tr>
+                <tr>
+                    <th>楼层</th>
+                    <td>{{ house.floor or '未知' }}</td>
+                </tr>
+                <tr>
+                    <th>户型</th>
+                    <td>{{ house.house_type }}</td>
+                </tr>
+                <tr>
+                    <th>面积</th>
+                    <td>{{ house.area }}㎡</td>
+                </tr>
+                <tr>
+                    <th>朝向</th>
+                    <td>{{ house.direction or '未知' }}</td>
+                </tr>
+                <tr>
+                    <th>租金</th>
+                    <td>{{ house.rent_price }}元/月</td>
+                </tr>
+                <tr>
+                    <th>押金</th>
+                    <td>{{ house.deposit or '面议' }}元</td>
+                </tr>
+                <tr>
+                    <th>付款方式</th>
+                    <td>{{ house.payment_method or '面议' }}</td>
+                </tr>
+                <tr>
+                    <th>装修情况</th>
+                    <td>{{ house.decoration or '未知' }}</td>
+                </tr>
+                <tr>
+                    <th>装修等级</th>
+                    <td>{{ house.decoration_level or '未知' }}</td>
+                </tr>
+                <tr>
+                    <th>房源状态</th>
+                    <td>
+                        <span class="badge badge-{{ 'success' if house.status == 'vacant' else 'warning' }}">
+                            {{ '空置' if house.status == 'vacant' else ('出租中' if house.status == 'rented' else '维修中') }}
+                        </span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="house-description">
+            <h2>房源描述</h2>
+            <p>{{ house.description or '暂无描述' }}</p>
+        </div>
+
+        <div class="house-facilities">
+            <h2>配套设施</h2>
+            <div class="facilities">
+                {% for facility in house.facilities %}
+                <div class="facility-item">
+                    <span class="facility-name">{{ facility.name }}</span>
+                    <span class="facility-category">{{ facility.category }}</span>
+                    <span class="facility-brand">{{ facility.brand or '未知品牌' }}</span>
+                    <span class="badge badge-{{ 'success' if facility.status == 'good' else ('warning' if facility.status == 'damaged' else 'danger') }}">
+                        {{ '良好' if facility.status == 'good' else ('损坏' if facility.status == 'damaged' else '缺失') }}
+                    </span>
+                    {% if current_user.is_authenticated and (current_user.id == house.landlord_id or current_user.is_admin()) %}
+                    <form method="POST" action="{{ url_for('house.delete_facility', facility_id=facility.id) }}" 
+                          onsubmit="return confirm('确定要删除这个设施吗？');">
+                        <button type="submit" class="btn btn-danger btn-sm">删除</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p>暂无配套设施</p>
+                {% endfor %}
+            </div>
+
+            {% if current_user.is_authenticated and (current_user.id == house.landlord_id or current_user.is_admin()) %}
+            <div class="add-facility">
+                <h3>添加设施</h3>
+                <form method="POST" action="{{ url_for('house.add_facility', id=house.id) }}">
+                    <div class="form-group">
+                        <label>设施名称</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>设施类别</label>
+                        <select name="category" class="form-control" required>
+                            <option value="家电">家电</option>
+                            <option value="家具">家具</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>品牌</label>
+                        <input type="text" name="brand" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>设施状态</label>
+                        <select name="status" class="form-control" required>
+                            <option value="good">良好</option>
+                            <option value="damaged">损坏</option>
+                            <option value="missing">缺失</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">添加</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="house-actions">
+            {% if current_user.is_authenticated and (current_user.id == house.landlord_id or current_user.is_admin()) %}
+            <a href="{{ url_for('house.edit', id=house.id) }}" class="btn btn-primary">编辑房源</a>
+            <form method="POST" action="{{ url_for('house.delete', id=house.id) }}" 
+                  onsubmit="return confirm('确定要删除这个房源吗？此操作不可恢复！');">
+                <button type="submit" class="btn btn-danger">删除房源</button>
+            </form>
+            {% endif %}
+            <a href="{{ url_for('house.index') }}" class="btn btn-secondary">返回列表</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}房源列表 - 智能房屋租赁系统{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>房源列表</h1>
+    </div>
+
+    <div class="search-bar">
+        <form method="GET" action="{{ url_for('house.index') }}" class="search-form">
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form.keyword(class="form-control", placeholder="搜索关键词") }}
+                </div>
+                <div class="form-group">
+                    {{ form.district(class="form-control", placeholder="区域") }}
+                </div>
+                <div class="form-group">
+                    {{ form.house_type(class="form-control") }}
+                </div>
+                <div class="form-group">
+                    {{ form.min_price(class="form-control", placeholder="最低租金") }}
+                </div>
+                <div class="form-group">
+                    {{ form.max_price(class="form-control", placeholder="最高租金") }}
+                </div>
+                <div class="form-group">
+                    {{ form.status(class="form-control") }}
+                </div>
+                <button type="submit" class="btn btn-primary">搜索</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="house-list">
+        {% if houses.items %}
+            <div class="row">
+                {% for house in houses.items %}
+                <div class="col-md-4">
+                    <div class="card house-card">
+                        {% if house.images.filter_by(is_cover=True).first() %}
+                        <img src="{{ house.images.filter_by(is_cover=True).first().image_url }}" 
+                             alt="{{ house.title }}" class="card-img-top">
+                        {% else %}
+                        <div class="card-img-top placeholder">暂无图片</div>
+                        {% endif %}
+                        
+                        <div class="card-body">
+                            <h3 class="card-title">
+                                <a href="{{ url_for('house.detail', id=house.id) }}">{{ house.title }}</a>
+                            </h3>
+                            <p class="card-text">
+                                <span class="price">{{ house.rent_price }}元/月</span>
+                                <span class="area">{{ house.area }}㎡</span>
+                            </p>
+                            <p class="card-text">
+                                <span class="badge badge-info">{{ house.house_type }}</span>
+                                <span class="badge badge-{{ 'success' if house.status == 'vacant' else 'warning' }}">
+                                    {{ '空置' if house.status == 'vacant' else ('出租中' if house.status == 'rented' else '维修中') }}
+                                </span>
+                            </p>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <i class="icon-location"></i> {{ house.address }}
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="pagination">
+                {% if houses.has_prev %}
+                <a href="{{ url_for('house.index', page=houses.prev_num) }}" class="page-link">上一页</a>
+                {% endif %}
+
+                {% for page_num in houses.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == houses.page %}
+                        <span class="page-link active">{{ page_num }}</span>
+                        {% else %}
+                        <a href="{{ url_for('house.index', page=page_num) }}" class="page-link">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                    <span class="page-link">...</span>
+                    {% endif %}
+                {% endfor %}
+
+                {% if houses.has_next %}
+                <a href="{{ url_for('house.index', page=houses.next_num) }}" class="page-link">下一页</a>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>暂无房源信息</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

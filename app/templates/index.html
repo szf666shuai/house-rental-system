@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 智能房屋租赁系统{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="hero-section">
+        <h1>欢迎使用智能房屋租赁系统</h1>
+        <p>高效、便捷、智能的房屋租赁解决方案</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('house.index') }}" class="btn btn-primary btn-lg">浏览房源</a>
+            <a href="{{ url_for('house.create') }}" class="btn btn-success btn-lg">发布房源</a>
+        </div>
+    </div>
+
+    <div class="features">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <h3>智能搜索</h3>
+                    <p>按地区、户型、价格等多维度搜索，快速找到心仪房源</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <h3>在线签约</h3>
+                    <p>电子合同在线签署，安全快捷，无需见面</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <h3>在线支付</h3>
+                    <p>支持多种支付方式，租金管理一目了然</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

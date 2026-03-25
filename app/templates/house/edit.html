@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}编辑房源 - {{ house.title }} - 智能房屋租赁系统{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>编辑房源</h1>
+        <p class="text-muted">正在编辑：{{ house.title }}</p>
+    </div>
+
+    <div class="house-form">
+        <form method="POST" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+
+            <div class="form-section">
+                <h2>基本信息</h2>
+                <div class="form-group">
+                    <label>{{ form.title.label }}</label>
+                    {{ form.title(class="form-control") }}
+                    {% if form.title.errors %}
+                    <div class="text-danger">
+                        {% for error in form.title.errors %}
+                        <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label>{{ form.description.label }}</label>
+                    {{ form.description(class="form-control", rows=5) }}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>位置信息</h2>
+                <div class="form-group">
+                    <label>{{ form.address.label }}</label>
+                    {{ form.address(class="form-control") }}
+                    {% if form.address.errors %}
+                    <div class="text-danger">
+                        {% for error in form.address.errors %}
+                        <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>{{ form.district.label }}</label>
+                        {{ form.district(class="form-control") }}
+                        {% if form.district.errors %}
+                        <div class="text-danger">
+                            {% for error in form.district.errors %}
+                            <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label>{{ form.community.label }}</label>
+                        {{ form.community(class="form-control") }}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>{{ form.floor.label }}</label>
+                    {{ form.floor(class="form-control") }}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>房屋信息</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>{{ form.house_type.label }}</label>
+                        {{ form.house_type(class="form-control") }}
+                        {% if form.house_type.errors %}
+                        <div class="text-danger">
+                            {% for error in form.house_type.errors %}
+                            <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label>{{ form.area.label }}</label>
+                        {{ form.area(class="form-control") }}
+                        {% if form.area.errors %}
+                        <div class="text-danger">
+                            {% for error in form.area.errors %}
+                            <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>{{ form.direction.label }}</label>
+                    {{ form.direction(class="form-control") }}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>价格信息</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>{{ form.rent_price.label }}</label>
+                        {{ form.rent_price(class="form-control") }}
+                        {% if form.rent_price.errors %}
+                        <div class="text-danger">
+                            {% for error in form.rent_price.errors %}
+                            <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label>{{ form.deposit.label }}</label>
+                        {{ form.deposit(class="form-control") }}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>{{ form.payment_method.label }}</label>
+                    {{ form.payment_method(class="form-control") }}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>装修信息</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>{{ form.decoration.label }}</label>
+                        {{ form.decoration(class="form-control") }}
+                    </div>
+
+                    <div class="form-group">
+                        <label>{{ form.decoration_level.label }}</label>
+                        {{ form.decoration_level(class="form-control") }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>房源状态</h2>
+                <div class="form-group">
+                    <label>{{ form.status.label }}</label>
+                    {{ form.status(class="form-control") }}
+                    {% if form.status.errors %}
+                    <div class="text-danger">
+                        {% for error in form.status.errors %}
+                        <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">保存修改</button>
+                <a href="{{ url_for('house.detail', id=house.id) }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 - 禁止访问</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="card" style="text-align: center; padding: 50px;">
+            <h1 style="font-size: 72px; color: #d9534f;">403</h1>
+            <h2>禁止访问</h2>
+            <p>抱歉，您没有权限访问该页面。</p>
+            <a href="{{ url_for('main.index') }}" class="btn btn-primary">返回首页</a>
+        </div>
+    </div>
+</body>
+</html>
