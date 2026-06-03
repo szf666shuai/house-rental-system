@@ -1,0 +1,25 @@
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+db = SQLAlchemy()
+
+def create_app():
+    app = Flask(__name__)
+
+    print("CREATE APP LOADED")
+
+    app.config.from_object('config.DevelopmentConfig')
+
+    db.init_app(app)
+
+    try:
+        from app.routes.auth import auth_bp
+        print("AUTH IMPORT SUCCESS")
+        app.register_blueprint(auth_bp, url_prefix='/auth')
+        print("BLUEPRINT REGISTERED")
+    except Exception as e:
+        print("AUTH IMPORT FAILED:", e)
+
+    print(app.url_map)
+
+    return app

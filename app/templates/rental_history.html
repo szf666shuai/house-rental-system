@@ -1,0 +1,23 @@
+<h2>租赁历史</h2>
+
+<table border="1">
+
+<tr>
+    <th>房源</th>
+    <th>开始时间</th>
+    <th>结束时间</th>
+    <th>租金</th>
+</tr>
+
+{% for item in records %}
+
+<tr>
+    <td>{{ item.house_name }}</td>
+    <td>{{ item.start_date }}</td>
+    <td>{{ item.end_date }}</td>
+    <td>{{ item.rent }}</td>
+</tr>
+
+{% endfor %}
+
+</table>

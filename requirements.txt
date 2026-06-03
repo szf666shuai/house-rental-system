@@ -1,0 +1,7 @@
+Flask
+Flask-SQLAlchemy
+PyMySQL
+Werkzeug
+Flask-WTF
+email-validator
+Pillow
