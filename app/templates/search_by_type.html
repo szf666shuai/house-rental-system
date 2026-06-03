@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}{% if house_type %}{{ house_type.name }} - {% endif %}按户型搜索 - 房屋租赁系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 搜索侧边栏 -->
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-funnel"></i> 搜索条件</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('search.search_by_type') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.house_type_id.label }}</label>
+                        {{ form.house_type_id(class="form-select") }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">价格范围（元/月）</label>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                {{ form.min_price(class="form-control", placeholder="最低价格") }}
+                            </div>
+                            <div class="col-6">
+                                {{ form.max_price(class="form-control", placeholder="最高价格") }}
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> 搜索
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 户型列表 -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-grid"></i> 户型列表</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    <a href="{{ url_for('search.search_by_type') }}"
+                       class="list-group-item list-group-item-action {% if not house_type %}active{% endif %}">
+                        所有户型
+                    </a>
+                    {% for t in form.house_type_id.choices[1:] %}
+                    <a href="{{ url_for('search.search_by_type', type_id=t[0]) }}"
+                       class="list-group-item list-group-item-action {% if house_type and house_type.id == t[0] %}active{% endif %}">
+                        {{ t[1] }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 搜索结果 -->
+    <div class="col-md-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">
+                {% if house_type %}
+                    {{ house_type.name }} 户型房源
+                {% else %}
+                    所有房源
+                {% endif %}
+            </h2>
+            <span class="text-muted">共找到 {{ houses|length }} 套房源</span>
+        </div>
+
+        {% if houses %}
+        <div class="row g-4">
+            {% for house in houses %}
+            <div class="col-md-4 col-sm-6">
+                <div class="card h-100 shadow-sm house-card">
+                    <div class="house-image-wrapper">
+                        {% if house.get_main_image() %}
+                        <img src="{{ house.get_main_image() }}" class="card-img-top" alt="{{ house.title }}">
+                        {% else %}
+                        <div class="placeholder-image">
+                            <i class="bi bi-image text-muted"></i>
+                        </div>
+                        {% endif %}
+                        <span class="badge bg-{{ 'success' if house.status == 'vacant' else 'warning' }} status-badge">
+                            {{ '可租' if house.status == 'vacant' else '已租' }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title text-truncate">{{ house.title }}</h5>
+                        <p class="card-text text-muted mb-1">
+                            <i class="bi bi-geo-alt"></i> {{ house.area.name }}
+                        </p>
+                        <p class="card-text text-muted mb-2">
+                            <i class="bi bi-grid"></i> {{ house.house_type.name }}
+                            <span class="ms-2"><i class="bi bi-arrows-angle-expand"></i> {{ house.area_size }}㎡</span>
+                        </p>
+                        <p class="card-text">
+                            <span class="text-danger fw-bold fs-5">¥{{ house.price }}</span>
+                            <span class="text-muted">/月</span>
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ url_for('search.house_detail', house_id=house.id) }}"
+                           class="btn btn-primary w-100">
+                            查看详情
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-search display-1 text-muted"></i>
+            <h3 class="mt-3">暂无房源</h3>
+            <p class="text-muted">该户型暂无可用房源，请尝试其他户型或调整搜索条件</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.house-card {
+    transition: transform 0.2s;
+}
+
+.house-card:hover {
+    transform: translateY(-5px);
+}
+
+.house-image-wrapper {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+}
+
+.house-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.placeholder-image {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f9fa;
+    font-size: 3rem;
+}
+
+.status-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+</style>
+{% endblock %}

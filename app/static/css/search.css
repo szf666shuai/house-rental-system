@@ -1,0 +1,120 @@
+/* 智能搜索模块样式 */
+
+/* 搜索横幅区域 */
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+/* 房源卡片 */
+.house-card {
+    border: 1px solid #e9ecef;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.house-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,.1);
+}
+
+.house-card .card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.house-card .card-text {
+    font-size: 0.9rem;
+}
+
+/* 房源图片容器 */
+.house-image-wrapper {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+}
+
+.house-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+
+.house-card:hover .house-image-wrapper img {
+    transform: scale(1.05);
+}
+
+/* 占位图 */
+.placeholder-image {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f9fa;
+    font-size: 3rem;
+}
+
+.placeholder-image-large {
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f9fa;
+    font-size: 4rem;
+}
+
+/* 状态徽章 */
+.status-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 0.75rem;
+    padding: 4px 8px;
+}
+
+/* 房源详情页图片 */
+.house-detail-image {
+    height: 400px;
+    object-fit: cover;
+}
+
+.thumbnail-image {
+    width: 80px;
+    height: 60px;
+    object-fit: cover;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color 0.2s;
+}
+
+.thumbnail-image:hover {
+    border-color: #0d6efd;
+}
+
+/* 价格样式 */
+.price {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.price .unit {
+    color: #6c757d;
+    font-weight: normal;
+    font-size: 0.85rem;
+}
+
+/* 搜索侧边栏 */
+.search-sidebar .card-header {
+    background-color: #0d6efd;
+    color: white;
+}
+
+/* 区域/户型列表 */
+.area-list .list-group-item.active,
+.type-list .list-group-item.active {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}

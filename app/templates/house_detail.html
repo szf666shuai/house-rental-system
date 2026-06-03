@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}{{ house.title }} - 房屋租赁系统{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('search.index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('search.search_by_area', area_id=house.area_id) }}">{{ house.area.name }}</a></li>
+        <li class="breadcrumb-item active">{{ house.title }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <!-- 房源图片 -->
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body p-0">
+                {% if images %}
+                <!-- 图片轮播 -->
+                <div id="houseCarousel" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-indicators">
+                        {% for image in images %}
+                        <button type="button" data-bs-target="#houseCarousel" data-bs-slide-to="{{ loop.index0 }}"
+                                {% if loop.first %}class="active"{% endif %}></button>
+                        {% endfor %}
+                    </div>
+                    <div class="carousel-inner">
+                        {% for image in images %}
+                        <div class="carousel-item {% if loop.first %}active{% endif %}">
+                            <img src="{{ image.image_url }}" class="d-block w-100 house-detail-image"
+                                 alt="{{ house.title }}">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#houseCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#houseCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                </div>
+                <!-- 图片缩略图 -->
+                <div class="d-flex p-2 overflow-auto">
+                    {% for image in images %}
+                    <img src="{{ image.image_url }}" class="thumbnail-image me-2"
+                         data-bs-target="#houseCarousel" data-bs-slide-to="{{ loop.index0 }}"
+                         alt="缩略图 {{ loop.index }}">
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="placeholder-image-large">
+                    <i class="bi bi-image text-muted"></i>
+                    <p class="text-muted mt-2">暂无图片</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 房源描述 -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-text-paragraph"></i> 房源描述</h5>
+            </div>
+            <div class="card-body">
+                {% if house.description %}
+                <p class="card-text">{{ house.description }}</p>
+                {% else %}
+                <p class="card-text text-muted">暂无描述</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 房源信息 -->
+    <div class="col-md-4">
+        <!-- 基本信息 -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> 基本信息</h5>
+            </div>
+            <div class="card-body">
+                <h4 class="card-title mb-3">{{ house.title }}</h4>
+                <p class="card-text">
+                    <span class="text-danger fw-bold display-6">¥{{ house.price }}</span>
+                    <span class="text-muted">/月</span>
+                </p>
+                {% if house.deposit %}
+                <p class="card-text text-muted">
+                    <i class="bi bi-cash-stack"></i> 押金：¥{{ house.deposit }}
+                </p>
+                {% endif %}
+
+                <hr>
+
+                <div class="row g-3">
+                    <div class="col-6">
+                        <p class="mb-1 text-muted">户型</p>
+                        <p class="fw-bold">{{ house.house_type.name }}</p>
+                    </div>
+                    <div class="col-6">
+                        <p class="mb-1 text-muted">面积</p>
+                        <p class="fw-bold">{{ house.area_size }}㎡</p>
+                    </div>
+                    <div class="col-6">
+                        <p class="mb-1 text-muted">楼层</p>
+                        <p class="fw-bold">{{ house.floor or '-' }}/{{ house.total_floors or '-' }}层</p>
+                    </div>
+                    <div class="col-6">
+                        <p class="mb-1 text-muted">朝向</p>
+                        <p class="fw-bold">{{ house.orientation or '-' }}</p>
+                    </div>
+                    <div class="col-6">
+                        <p class="mb-1 text-muted">装修</p>
+                        <p class="fw-bold">{{ house.decoration or '-' }}</p>
+                    </div>
+                    <div class="col-6">
+                        <p class="mb-1 text-muted">状态</p>
+                        <p>
+                            <span class="badge bg-{{ 'success' if house.status == 'vacant' else 'warning' }}">
+                                {{ '可租' if house.status == 'vacant' else '已租' }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 位置信息 -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-geo-alt"></i> 位置信息</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    <i class="bi bi-geo-alt-fill text-primary"></i>
+                    {{ house.area.name }}
+                </p>
+                <p class="card-text">
+                    <i class="bi bi-house text-primary"></i>
+                    {{ house.address }}
+                </p>
+            </div>
+        </div>
+
+        <!-- 房东信息 -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-person"></i> 房东信息</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    <i class="bi bi-person-fill text-primary"></i>
+                    {{ house.landlord.username }}
+                </p>
+                {% if house.landlord.phone %}
+                <p class="card-text">
+                    <i class="bi bi-telephone text-primary"></i>
+                    {{ house.landlord.phone }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        {% if house.is_available() %}
+        <div class="d-grid gap-2">
+            <button class="btn btn-primary btn-lg">
+                <i class="bi bi-calendar-check"></i> 预约看房
+            </button>
+            <button class="btn btn-outline-primary">
+                <i class="bi bi-chat-dots"></i> 联系房东
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 推荐房源 -->
+{% if recommended_houses %}
+<section class="mt-5">
+    <h3 class="mb-4"><i class="bi bi-heart"></i> 推荐房源</h3>
+    <div class="row g-4">
+        {% for house in recommended_houses %}
+        <div class="col-md-3 col-sm-6">
+            <div class="card h-100 shadow-sm house-card">
+                <div class="house-image-wrapper">
+                    {% if house.get_main_image() %}
+                    <img src="{{ house.get_main_image() }}" class="card-img-top" alt="{{ house.title }}">
+                    {% else %}
+                    <div class="placeholder-image">
+                        <i class="bi bi-image text-muted"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title text-truncate">{{ house.title }}</h6>
+                    <p class="card-text text-muted mb-1 small">
+                        <i class="bi bi-geo-alt"></i> {{ house.area.name }}
+                    </p>
+                    <p class="card-text">
+                        <span class="text-danger fw-bold">¥{{ house.price }}</span>
+                        <span class="text-muted small">/月</span>
+                    </p>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="{{ url_for('search.house_detail', house_id=house.id) }}"
+                       class="btn btn-outline-primary btn-sm w-100">
+                        查看详情
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.house-detail-image {
+    height: 400px;
+    object-fit: cover;
+}
+
+.thumbnail-image {
+    width: 80px;
+    height: 60px;
+    object-fit: cover;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color 0.2s;
+}
+
+.thumbnail-image:hover {
+    border-color: #0d6efd;
+}
+
+.placeholder-image-large {
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f9fa;
+    font-size: 4rem;
+}
+
+.house-card {
+    transition: transform 0.2s;
+}
+
+.house-card:hover {
+    transform: translateY(-5px);
+}
+
+.house-image-wrapper {
+    position: relative;
+    height: 150px;
+    overflow: hidden;
+}
+
+.house-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.placeholder-image {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f9fa;
+    font-size: 2rem;
+}
+</style>
+{% endblock %}
