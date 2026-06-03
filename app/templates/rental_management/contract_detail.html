@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}合同详情{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <h1>合同详情</h1>
+    <p>{{ contract.contract_no }}，当前状态：{{ contract.status_label }}</p>
+</section>
+
+<section class="contract-sheet">
+    <div class="contract-head">
+        <div>
+            <span>房源</span>
+            <strong>{{ contract.house_title }}</strong>
+            <p>{{ contract.house_address }}</p>
+        </div>
+        <span class="badge">{{ contract.status_label }}</span>
+    </div>
+
+    <dl class="detail-grid">
+        <div><dt>租客</dt><dd>{{ contract.tenant_name }}</dd></div>
+        <div><dt>房东</dt><dd>{{ contract.landlord_name }}</dd></div>
+        <div><dt>租期</dt><dd>{{ contract.start_date.strftime('%Y-%m-%d') }} 至 {{ contract.end_date.strftime('%Y-%m-%d') }}</dd></div>
+        <div><dt>月租金</dt><dd>¥{{ "%.2f"|format(contract.monthly_rent) }}</dd></div>
+        <div><dt>押金</dt><dd>¥{{ "%.2f"|format(contract.deposit) }}</dd></div>
+        <div><dt>付款日</dt><dd>每月 {{ contract.payment_day }} 日</dd></div>
+    </dl>
+
+    <h2>合同条款</h2>
+    <pre class="terms">{{ contract.terms }}</pre>
+
+    <div class="sign-area">
+        <form method="post" action="{{ url_for('rental.sign_contract', contract_id=contract.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="signer" value="tenant">
+            <button class="primary-button" {% if contract.tenant_signed %}disabled{% endif %}>
+                {{ '租客已签署' if contract.tenant_signed else '租客签署' }}
+            </button>
+        </form>
+        <form method="post" action="{{ url_for('rental.sign_contract', contract_id=contract.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="signer" value="landlord">
+            <button class="primary-button" {% if contract.landlord_signed %}disabled{% endif %}>
+                {{ '房东已签署' if contract.landlord_signed else '房东签署' }}
+            </button>
+        </form>
+    </div>
+</section>
+{% endblock %}

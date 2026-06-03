@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}租赁管理{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <h1>租赁管理</h1>
+    <p>集中处理预约看房、电子签约、租金账单和支付提醒。</p>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <span>已收租金</span>
+        <strong>¥{{ "%.2f"|format(total_income) }}</strong>
+    </div>
+    <div class="stat-card">
+        <span>待处理账单</span>
+        <strong>{{ unpaid_count }}</strong>
+    </div>
+    <a class="action-card" href="{{ url_for('rental.appointments') }}">新增看房预约</a>
+    <a class="action-card" href="{{ url_for('rental.contracts') }}">创建电子合同</a>
+    <a class="action-card" href="{{ url_for('rental.payments') }}">登记租金账单</a>
+</section>
+
+<section class="columns">
+    <div>
+        <h2>近期预约</h2>
+        <div class="list-panel">
+            {% for appointment in appointments %}
+                <div class="list-row">
+                    <div>
+                        <strong>{{ appointment.house_title }}</strong>
+                        <span>{{ appointment.tenant_name }} 预约 {{ appointment.appointment_time.strftime('%Y-%m-%d %H:%M') }}</span>
+                    </div>
+                    <span class="badge">{{ appointment.status_label }}</span>
+                </div>
+            {% else %}
+                <p class="empty">暂无预约记录</p>
+            {% endfor %}
+        </div>
+    </div>
+    <div>
+        <h2>合同动态</h2>
+        <div class="list-panel">
+            {% for contract in contracts %}
+                <a class="list-row link-row" href="{{ url_for('rental.contract_detail', contract_id=contract.id) }}">
+                    <div>
+                        <strong>{{ contract.contract_no }}</strong>
+                        <span>{{ contract.house_title }}，{{ contract.tenant_name }} / {{ contract.landlord_name }}</span>
+                    </div>
+                    <span class="badge">{{ contract.status_label }}</span>
+                </a>
+            {% else %}
+                <p class="empty">暂无合同记录</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2>租金提醒</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>月份</th>
+                    <th>房源</th>
+                    <th>租客</th>
+                    <th>金额</th>
+                    <th>到期日</th>
+                    <th>状态</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                    <tr>
+                        <td>{{ payment.billing_month }}</td>
+                        <td>{{ payment.house_title }}</td>
+                        <td>{{ payment.tenant_name }}</td>
+                        <td>¥{{ "%.2f"|format(payment.amount) }}</td>
+                        <td>{{ payment.due_date.strftime('%Y-%m-%d') }}</td>
+                        <td><span class="badge">{{ payment.status_label }}</span></td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="empty">暂无租金账单</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}租金管理{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <h1>租金管理</h1>
+    <p>租客在线支付租金，房东查看收入并提醒未支付账单。</p>
+</section>
+
+<section class="split-layout">
+    <form class="form-panel" method="post">
+        {{ form.hidden_tag() }}
+        <h2>登记账单</h2>
+        <label>{{ form.contract_id.label }}{{ form.contract_id() }}</label>
+        <label>{{ form.tenant_name.label }}{{ form.tenant_name() }}</label>
+        <label>{{ form.landlord_name.label }}{{ form.landlord_name() }}</label>
+        <label>{{ form.house_title.label }}{{ form.house_title() }}</label>
+        <div class="two-fields">
+            <label>{{ form.billing_month.label }}{{ form.billing_month(placeholder='2026-05') }}</label>
+            <label>{{ form.due_date.label }}{{ form.due_date() }}</label>
+        </div>
+        <label>{{ form.amount.label }}{{ form.amount() }}</label>
+        <label>{{ form.payment_method.label }}{{ form.payment_method() }}</label>
+        {{ form.submit(class_='primary-button') }}
+    </form>
+
+    <div>
+        <h2>账单列表</h2>
+        <div class="list-panel">
+            {% for payment in payments %}
+                <div class="record-card">
+                    <div class="record-main">
+                        <div>
+                            <strong>{{ payment.billing_month }} - {{ payment.house_title }}</strong>
+                            <span>{{ payment.tenant_name }} 应付 ¥{{ "%.2f"|format(payment.amount) }}</span>
+                            <span>到期日：{{ payment.due_date.strftime('%Y-%m-%d') }}</span>
+                            {% if payment.reminder_sent %}
+                                <span>已发送提醒</span>
+                            {% endif %}
+                        </div>
+                        <span class="badge">{{ payment.status_label }}</span>
+                    </div>
+                    <div class="inline-actions">
+                        <form method="post" action="{{ url_for('rental.mark_payment_paid', payment_id=payment.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button {% if payment.status == 'paid' %}disabled{% endif %}>标记已支付</button>
+                        </form>
+                        <form method="post" action="{{ url_for('rental.remind_payment', payment_id=payment.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button {% if payment.status == 'paid' %}disabled{% endif %}>发送提醒</button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <p class="empty">暂无租金账单</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

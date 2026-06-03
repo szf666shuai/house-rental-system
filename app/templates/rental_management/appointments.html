@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}预约看房{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <h1>预约看房</h1>
+    <p>租客提交看房时间，房东确认后双方线下看房。</p>
+</section>
+
+<section class="split-layout">
+    <form class="form-panel" method="post">
+        {{ form.hidden_tag() }}
+        <h2>提交预约</h2>
+        <label>{{ form.tenant_name.label }}{{ form.tenant_name() }}</label>
+        <label>{{ form.tenant_phone.label }}{{ form.tenant_phone() }}</label>
+        <label>{{ form.landlord_name.label }}{{ form.landlord_name() }}</label>
+        <label>{{ form.house_title.label }}{{ form.house_title() }}</label>
+        <label>{{ form.appointment_time.label }}{{ form.appointment_time() }}</label>
+        <label>{{ form.message.label }}{{ form.message(rows=4) }}</label>
+        {{ form.submit(class_='primary-button') }}
+    </form>
+
+    <div>
+        <h2>预约列表</h2>
+        <div class="list-panel">
+            {% for appointment in appointments %}
+                <div class="record-card">
+                    <div class="record-main">
+                        <div>
+                            <strong>{{ appointment.house_title }}</strong>
+                            <span>{{ appointment.tenant_name }}，{{ appointment.tenant_phone }}</span>
+                            <span>看房时间：{{ appointment.appointment_time.strftime('%Y-%m-%d %H:%M') }}</span>
+                            {% if appointment.message %}
+                                <span>备注：{{ appointment.message }}</span>
+                            {% endif %}
+                        </div>
+                        <span class="badge">{{ appointment.status_label }}</span>
+                    </div>
+                    <form class="inline-actions" method="post" action="{{ url_for('rental.update_appointment_status', appointment_id=appointment.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button name="status" value="confirmed">确认</button>
+                        <button name="status" value="completed">已看房</button>
+                        <button name="status" value="rejected">拒绝</button>
+                    </form>
+                </div>
+            {% else %}
+                <p class="empty">暂无预约记录</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

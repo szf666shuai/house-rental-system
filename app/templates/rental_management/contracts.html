@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}在线签约{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <h1>在线签约</h1>
+    <p>创建电子租赁合同，明确房东与租客的权利义务。</p>
+</section>
+
+<section class="split-layout">
+    <form class="form-panel" method="post">
+        {{ form.hidden_tag() }}
+        <h2>创建合同</h2>
+        <label>{{ form.tenant_name.label }}{{ form.tenant_name() }}</label>
+        <label>{{ form.landlord_name.label }}{{ form.landlord_name() }}</label>
+        <label>{{ form.house_title.label }}{{ form.house_title() }}</label>
+        <label>{{ form.house_address.label }}{{ form.house_address() }}</label>
+        <div class="two-fields">
+            <label>{{ form.start_date.label }}{{ form.start_date() }}</label>
+            <label>{{ form.end_date.label }}{{ form.end_date() }}</label>
+        </div>
+        <div class="two-fields">
+            <label>{{ form.monthly_rent.label }}{{ form.monthly_rent() }}</label>
+            <label>{{ form.deposit.label }}{{ form.deposit() }}</label>
+        </div>
+        <label>{{ form.payment_day.label }}{{ form.payment_day() }}</label>
+        <label>{{ form.terms.label }}{{ form.terms(rows=8) }}</label>
+        {{ form.submit(class_='primary-button') }}
+    </form>
+
+    <div>
+        <h2>合同列表</h2>
+        <div class="list-panel">
+            {% for contract in contracts %}
+                <a class="record-card link-row" href="{{ url_for('rental.contract_detail', contract_id=contract.id) }}">
+                    <div class="record-main">
+                        <div>
+                            <strong>{{ contract.contract_no }}</strong>
+                            <span>{{ contract.house_title }}</span>
+                            <span>{{ contract.start_date.strftime('%Y-%m-%d') }} 至 {{ contract.end_date.strftime('%Y-%m-%d') }}</span>
+                        </div>
+                        <span class="badge">{{ contract.status_label }}</span>
+                    </div>
+                </a>
+            {% else %}
+                <p class="empty">暂无合同记录</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
