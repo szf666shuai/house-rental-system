@@ -20,6 +20,10 @@ def create_app(config_name='default'):
     migrate.init_app(app, db)
     csrf.init_app(app)
 
+    # 注册蓝图
+    from .routes.search import search_bp
+    app.register_blueprint(search_bp)
+
     # 注册静态文件路由
     from .routes.static import static_bp
     app.register_blueprint(static_bp)

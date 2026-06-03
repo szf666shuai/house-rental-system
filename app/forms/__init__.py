@@ -1,2 +1,3 @@
-# 表单模块初始化
-# 搜索表单将在搜索功能分支中添加
+from .search import SearchByAreaForm, SearchByTypeForm
+
+__all__ = ['SearchByAreaForm', 'SearchByTypeForm']

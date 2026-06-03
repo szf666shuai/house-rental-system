@@ -12,7 +12,60 @@
             <div class="col-md-8">
                 <div class="card shadow">
                     <div class="card-body">
-                        <p class="text-muted mb-0">搜索功能开发中...</p>
+                        <ul class="nav nav-tabs" id="searchTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="area-tab" data-bs-toggle="tab"
+                                        data-bs-target="#area-search" type="button" role="tab">
+                                    按地区搜索
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="type-tab" data-bs-toggle="tab"
+                                        data-bs-target="#type-search" type="button" role="tab">
+                                    按户型搜索
+                                </button>
+                            </li>
+                        </ul>
+                        <div class="tab-content mt-3" id="searchTabContent">
+                            <div class="tab-pane fade show active" id="area-search" role="tabpanel">
+                                <form action="{{ url_for('search.search_by_area') }}" method="GET">
+                                    <div class="row g-3">
+                                        <div class="col-md-8">
+                                            <select name="area_id" class="form-select">
+                                                <option value="">选择区域</option>
+                                                {% for area in hot_areas %}
+                                                <option value="{{ area.id }}">{{ area.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                <i class="bi bi-search"></i> 搜索房源
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="tab-pane fade" id="type-search" role="tabpanel">
+                                <form action="{{ url_for('search.search_by_type') }}" method="GET">
+                                    <div class="row g-3">
+                                        <div class="col-md-8">
+                                            <select name="type_id" class="form-select">
+                                                <option value="">选择户型</option>
+                                                {% for type in hot_types %}
+                                                <option value="{{ type.id }}">{{ type.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                <i class="bi bi-search"></i> 搜索房源
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -20,61 +73,109 @@
     </div>
 </section>
 
-<!-- 功能介绍 -->
+<!-- 热门区域 -->
 <section class="mb-5">
     <div class="container">
-        <h2 class="text-center mb-4">平台功能</h2>
+        <h2 class="mb-4"><i class="bi bi-geo-alt"></i> 热门区域</h2>
         <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card h-100 shadow-sm text-center">
-                    <div class="card-body">
-                        <i class="bi bi-search display-4 text-primary mb-3"></i>
-                        <h5 class="card-title">智能搜索</h5>
-                        <p class="card-text text-muted">按地区、户型快速搜索，找到理想房源</p>
+            {% for area in hot_areas %}
+            <div class="col-md-4 col-sm-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ area.name }}</h5>
+                        <p class="card-text text-muted">
+                            <i class="bi bi-house"></i> {{ area.get_houses_count() }} 套房源
+                        </p>
+                        <a href="{{ url_for('search.search_by_area', area_id=area.id) }}"
+                           class="btn btn-outline-primary">
+                            查看房源
+                        </a>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="card h-100 shadow-sm text-center">
-                    <div class="card-body">
-                        <i class="bi bi-house display-4 text-primary mb-3"></i>
-                        <h5 class="card-title">房源管理</h5>
-                        <p class="card-text text-muted">房东轻松发布、管理房源信息</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100 shadow-sm text-center">
-                    <div class="card-body">
-                        <i class="bi bi-calendar-check display-4 text-primary mb-3"></i>
-                        <h5 class="card-title">在线签约</h5>
-                        <p class="card-text text-muted">便捷的在线预约、签约流程</p>
-                    </div>
-                </div>
-            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{{ url_for('search.search_by_area') }}" class="btn btn-primary">
+                查看所有区域 <i class="bi bi-arrow-right"></i>
+            </a>
         </div>
     </div>
 </section>
 
-<!-- 关于我们 -->
+<!-- 热门户型 -->
 <section class="mb-5">
     <div class="container">
-        <div class="row align-items-center">
-            <div class="col-md-6">
-                <h2>关于我们</h2>
-                <p class="text-muted">
-                    我们是一个专业的房屋租赁平台，致力于为租客和房东提供便捷、高效的租赁服务。
-                    通过智能搜索、在线签约等功能，让租房变得更简单。
-                </p>
-                <a href="#" class="btn btn-primary">了解更多</a>
-            </div>
-            <div class="col-md-6">
-                <div class="card shadow-sm">
-                    <div class="card-body text-center py-5">
-                        <i class="bi bi-building display-1 text-primary"></i>
+        <h2 class="mb-4"><i class="bi bi-grid"></i> 热门户型</h2>
+        <div class="row g-4">
+            {% for type in hot_types %}
+            <div class="col-md-3 col-sm-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ type.name }}</h5>
+                        <p class="card-text text-muted">
+                            <i class="bi bi-house"></i> {{ type.get_houses_count() }} 套房源
+                        </p>
+                        <a href="{{ url_for('search.search_by_type', type_id=type.id) }}"
+                           class="btn btn-outline-primary">
+                            查看房源
+                        </a>
                     </div>
                 </div>
             </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{{ url_for('search.search_by_type') }}" class="btn btn-primary">
+                查看所有户型 <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- 最新房源 -->
+<section class="mb-5">
+    <div class="container">
+        <h2 class="mb-4"><i class="bi bi-clock-history"></i> 最新房源</h2>
+        <div class="row g-4">
+            {% for house in latest_houses %}
+            <div class="col-md-4 col-sm-6">
+                <div class="card h-100 shadow-sm house-card">
+                    <div class="house-image-wrapper">
+                        {% if house.get_main_image() %}
+                        <img src="{{ house.get_main_image() }}" class="card-img-top" alt="{{ house.title }}">
+                        {% else %}
+                        <div class="placeholder-image">
+                            <i class="bi bi-image text-muted"></i>
+                        </div>
+                        {% endif %}
+                        <span class="badge bg-{{ 'success' if house.status == 'vacant' else 'warning' }} status-badge">
+                            {{ '可租' if house.status == 'vacant' else '已租' }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title text-truncate">{{ house.title }}</h5>
+                        <p class="card-text text-muted mb-1">
+                            <i class="bi bi-geo-alt"></i> {{ house.area.name }}
+                        </p>
+                        <p class="card-text text-muted mb-2">
+                            <i class="bi bi-grid"></i> {{ house.house_type.name }}
+                            <span class="ms-2"><i class="bi bi-arrows-angle-expand"></i> {{ house.area_size }}㎡</span>
+                        </p>
+                        <p class="card-text">
+                            <span class="text-danger fw-bold fs-5">¥{{ house.price }}</span>
+                            <span class="text-muted">/月</span>
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ url_for('search.house_detail', house_id=house.id) }}"
+                           class="btn btn-primary w-100">
+                            查看详情
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
         </div>
     </div>
 </section>
@@ -85,6 +186,41 @@
 .hero-section {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
+}
+
+.house-card {
+    transition: transform 0.2s;
+}
+
+.house-card:hover {
+    transform: translateY(-5px);
+}
+
+.house-image-wrapper {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+}
+
+.house-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.placeholder-image {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f9fa;
+    font-size: 3rem;
+}
+
+.status-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
 }
 </style>
 {% endblock %}
