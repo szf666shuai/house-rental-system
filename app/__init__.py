@@ -24,4 +24,8 @@ def create_app(config_name='default'):
     from .routes.static import static_bp
     app.register_blueprint(static_bp)
 
+    # 注册消息管理路由
+    from .routes.message import message_bp
+    app.register_blueprint(message_bp)
+
     return app

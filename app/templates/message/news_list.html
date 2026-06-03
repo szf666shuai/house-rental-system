@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}新闻公告{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-newspaper"></i> 新闻公告</h2>
+        {% if current_user and current_user.role in ['landlord', 'admin'] %}
+        <a href="{{ url_for('message.create_news') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> 发布新闻
+        </a>
+        {% endif %}
+    </div>
+    
+    <!-- 分类筛选 -->
+    <div class="mb-4">
+        <div class="btn-group" role="group">
+            <a href="{{ url_for('message.news_list') }}" class="btn btn-outline-primary {% if not request.args.get('category') %}active{% endif %}">
+                全部
+            </a>
+            <a href="{{ url_for('message.news_list', category='rental') }}" class="btn btn-outline-primary {% if request.args.get('category') == 'rental' %}active{% endif %}">
+                租赁信息
+            </a>
+            <a href="{{ url_for('message.news_list', category='maintenance') }}" class="btn btn-outline-primary {% if request.args.get('category') == 'maintenance' %}active{% endif %}">
+                维修通知
+            </a>
+        </div>
+    </div>
+    
+    {% if news_list.items %}
+    <div class="list-group">
+        {% for news in news_list.items %}
+        <a href="{{ url_for('message.news_detail', news_id=news.id) }}" class="list-group-item list-group-item-action">
+            <div class="d-flex w-100 justify-content-between align-items-start">
+                <div class="flex-grow-1">
+                    <h5 class="mb-1">
+                        {{ news.title }}
+                        {% if news.category == 'rental' %}
+                        <span class="badge bg-success">租赁信息</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark">维修通知</span>
+                        {% endif %}
+                    </h5>
+                    <p class="mb-1 text-muted">{{ news.content[:150] }}{% if news.content|length > 150 %}...{% endif %}</p>
+                    <small class="text-muted">
+                        <i class="bi bi-person"></i> 发布者：{{ news.publisher_name }} | 
+                        <i class="bi bi-calendar"></i> {{ news.created_at }}
+                    </small>
+                </div>
+                <span class="badge bg-primary ms-2">{{ news.category == 'rental' and '租赁' or '维修' }}</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    
+    <!-- 分页 -->
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if news_list.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('message.news_list', page=news_list.prev_num, category=request.args.get('category', '')) }}">上一页</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">上一页</span>
+            </li>
+            {% endif %}
+            
+            {% for page_num in news_list.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    <li class="page-item {% if page_num == news_list.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('message.news_list', page=page_num, category=request.args.get('category', '')) }}">{{ page_num }}</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if news_list.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('message.news_list', page=news_list.next_num, category=request.args.get('category', '')) }}">下一页</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">下一页</span>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="bi bi-inbox"></i> 暂无新闻公告
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

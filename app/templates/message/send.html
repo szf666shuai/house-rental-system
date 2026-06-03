@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}发送消息{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('message.inbox') }}">收件箱</a></li>
+            <li class="breadcrumb-item active">发送消息</li>
+        </ol>
+    </nav>
+    
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0">发送消息给 {{ receiver.username }}</h4>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                
+                <div class="mb-3">
+                    {{ form.content.label(class="form-label fw-bold") }}
+                    {{ form.content(class="form-control", rows="8", placeholder="请输入留言内容...") }}
+                    {% if form.content.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.content.errors %}
+                        <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <small class="text-muted">留言长度应在 1-2000 字符之间</small>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send"></i> {{ form.submit.label.text }}
+                    </button>
+                    <a href="{{ url_for('message.inbox') }}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> 返回收件箱
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

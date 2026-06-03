@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ news.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('message.news_list') }}">新闻列表</a></li>
+            <li class="breadcrumb-item active">{{ news.title }}</li>
+        </ol>
+    </nav>
+    
+    <div class="card">
+        <div class="card-header bg-light">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h3 class="mb-2">{{ news.title }}</h3>
+                    <div class="text-muted">
+                        {% if news.category == 'rental' %}
+                        <span class="badge bg-success me-2">租赁信息</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark me-2">维修通知</span>
+                        {% endif %}
+                        <i class="bi bi-person"></i> 发布者：{{ news.publisher_name }} | 
+                        <i class="bi bi-calendar"></i> 发布时间：{{ news.created_at }}
+                        {% if news.updated_at != news.created_at %}
+                        | <i class="bi bi-pencil"></i> 更新时间：{{ news.updated_at }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="news-content">
+                {{ news.content | safe }}
+            </div>
+        </div>
+    </div>
+    
+    <!-- 操作按钮（仅发布者或管理员可见） -->
+    {% if current_user and (news.publisher_id == current_user.id or current_user.role == 'admin') %}
+    <div class="mt-4 d-flex gap-2">
+        <a href="{{ url_for('message.edit_news', news_id=news.id) }}" class="btn btn-warning">
+            <i class="bi bi-pencil"></i> 编辑
+        </a>
+        <form action="{{ url_for('message.delete_news', news_id=news.id) }}" method="POST" style="display:inline;">
+            <button type="submit" class="btn btn-danger" onclick="return confirm('确定删除此新闻？此操作不可恢复！')">
+                <i class="bi bi-trash"></i> 删除
+            </button>
+        </form>
+        <a href="{{ url_for('message.news_list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+    {% else %}
+    <div class="mt-4">
+        <a href="{{ url_for('message.news_list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.news-content {
+    line-height: 1.8;
+    font-size: 16px;
+    white-space: pre-wrap;
+}
+</style>
+{% endblock %}
